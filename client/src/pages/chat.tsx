@@ -58,39 +58,53 @@ export default function Chat() {
     setInput("");
   };
 
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
   return (
     <div className="h-screen bg-black flex text-white overflow-hidden w-full max-w-full">
       {/* Sidebar */}
-      <div className="w-80 border-r border-zinc-800 flex flex-col bg-zinc-950">
-        <div className="p-4">
-          <Button onClick={() => createChat.mutate()} className="w-full bg-royal-blue gap-2 py-6 rounded-xl hover-elevate">
-            <Plus className="w-5 h-5" /> محادثة جديدة
-          </Button>
-        </div>
-        <ScrollArea className="flex-1 px-4">
-          <div className="space-y-2">
-            {conversations?.map((c) => (
-              <div 
-                key={c.id} 
-                onClick={() => setActiveId(c.id)}
-                className={`p-4 rounded-xl cursor-pointer flex justify-between items-center transition-all hover:bg-zinc-900 group ${activeId === c.id ? "bg-zinc-900 border border-zinc-800 shadow-lg" : ""}`}
-              >
-                <span className={`truncate text-sm ${activeId === c.id ? "text-gold font-medium" : "text-zinc-400"}`}>{c.title}</span>
-                <Trash2 className="w-4 h-4 text-zinc-600 opacity-0 group-hover:opacity-100 transition-opacity hover:text-red-500" />
-              </div>
-            ))}
+      <div className={`${sidebarOpen ? 'w-80' : 'w-0'} border-r border-zinc-800 flex flex-col bg-zinc-950 transition-all duration-300 ease-in-out relative group`}>
+        <div className={`flex flex-col h-full ${sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'} transition-opacity duration-200`}>
+          <div className="p-4">
+            <Button onClick={() => createChat.mutate()} className="w-full bg-royal-blue gap-2 py-6 rounded-xl hover-elevate">
+              <Plus className="w-5 h-5" /> محادثة جديدة
+            </Button>
           </div>
-        </ScrollArea>
-        <div className="p-4 border-t border-zinc-800">
-          <Button variant="ghost" className="w-full text-zinc-500 hover:text-white py-6" onClick={() => {
-            localStorage.removeItem("saly_token");
-            setLocation("/");
-          }}>خروج</Button>
+          <ScrollArea className="flex-1 px-4">
+            <div className="space-y-2">
+              {conversations?.map((c) => (
+                <div 
+                  key={c.id} 
+                  onClick={() => setActiveId(c.id)}
+                  className={`p-4 rounded-xl cursor-pointer flex justify-between items-center transition-all hover:bg-zinc-900 group ${activeId === c.id ? "bg-zinc-900 border border-zinc-800 shadow-lg" : ""}`}
+                >
+                  <span className={`truncate text-sm ${activeId === c.id ? "text-gold font-medium" : "text-zinc-400"}`}>{c.title}</span>
+                  <Trash2 className="w-4 h-4 text-zinc-600 opacity-0 group-hover:opacity-100 transition-opacity hover:text-red-500" />
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+          <div className="p-4 border-t border-zinc-800">
+            <Button variant="ghost" className="w-full text-zinc-500 hover:text-white py-6" onClick={() => {
+              localStorage.removeItem("saly_token");
+              setLocation("/");
+            }}>خروج</Button>
+          </div>
         </div>
+        
+        {/* Toggle Button Inside Sidebar Boundary */}
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          className={`absolute -right-4 top-1/2 -translate-y-1/2 z-50 bg-zinc-900 border border-zinc-800 rounded-full h-8 w-8 hover:bg-zinc-800 transition-transform ${sidebarOpen ? '' : 'rotate-180 translate-x-4'}`}
+        >
+          <Plus className={`w-4 h-4 transform transition-transform ${sidebarOpen ? 'rotate-45' : ''}`} />
+        </Button>
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col bg-black">
+      <div className="flex-1 flex flex-col bg-black relative">
         <header className="p-6 border-b border-zinc-800 flex justify-between items-center bg-zinc-950/50 backdrop-blur-md sticky top-0 z-50">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-royal-blue to-gold p-[1px]">
