@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, varchar, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -21,6 +21,16 @@ export const insertAccessCodeSchema = createInsertSchema(accessCodes).omit({
   id: true, 
   createdAt: true, 
   isUsed: true 
+});
+
+// === Subscriptions (One-time links for payment) ===
+export const subscriptions = pgTable("subscriptions", {
+  id: serial("id").primaryKey(),
+  token: varchar("token", { length: 64 }).notNull().unique(),
+  status: varchar("status", { length: 20 }).default("pending").notNull(), // 'pending', 'active'
+  usedAt: timestamp("used_at"),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 // === Child Sessions (Track device/usage) ===
@@ -60,3 +70,4 @@ export type AccessCode = typeof accessCodes.$inferSelect;
 export type InsertAccessCode = z.infer<typeof insertAccessCodeSchema>;
 export type ChildSession = typeof childSessions.$inferSelect;
 export type Settings = typeof settings.$inferSelect;
+export type Subscription = typeof subscriptions.$inferSelect;

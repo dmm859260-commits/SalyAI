@@ -59,28 +59,30 @@ export default function Chat() {
   };
 
   return (
-    <div className="h-screen bg-black flex text-white overflow-hidden">
+    <div className="h-screen bg-black flex text-white overflow-hidden w-full max-w-full">
       {/* Sidebar */}
-      <div className="w-64 border-r border-zinc-800 flex flex-col bg-zinc-950">
+      <div className="w-80 border-r border-zinc-800 flex flex-col bg-zinc-950">
         <div className="p-4">
-          <Button onClick={() => createChat.mutate()} className="w-full bg-royal-blue gap-2">
-            <Plus className="w-4 h-4" /> محادثة جديدة
+          <Button onClick={() => createChat.mutate()} className="w-full bg-royal-blue gap-2 py-6 rounded-xl hover-elevate">
+            <Plus className="w-5 h-5" /> محادثة جديدة
           </Button>
         </div>
-        <ScrollArea className="flex-1 px-2">
-          {conversations?.map((c) => (
-            <div 
-              key={c.id} 
-              onClick={() => setActiveId(c.id)}
-              className={`p-3 mb-1 rounded-md cursor-pointer flex justify-between items-center hover:bg-zinc-900 ${activeId === c.id ? "bg-zinc-900 border border-zinc-700" : ""}`}
-            >
-              <span className="truncate text-sm">{c.title}</span>
-              <Trash2 className="w-3 h-3 text-zinc-600 hover:text-red-500" />
-            </div>
-          ))}
+        <ScrollArea className="flex-1 px-4">
+          <div className="space-y-2">
+            {conversations?.map((c) => (
+              <div 
+                key={c.id} 
+                onClick={() => setActiveId(c.id)}
+                className={`p-4 rounded-xl cursor-pointer flex justify-between items-center transition-all hover:bg-zinc-900 group ${activeId === c.id ? "bg-zinc-900 border border-zinc-800 shadow-lg" : ""}`}
+              >
+                <span className={`truncate text-sm ${activeId === c.id ? "text-gold font-medium" : "text-zinc-400"}`}>{c.title}</span>
+                <Trash2 className="w-4 h-4 text-zinc-600 opacity-0 group-hover:opacity-100 transition-opacity hover:text-red-500" />
+              </div>
+            ))}
+          </div>
         </ScrollArea>
         <div className="p-4 border-t border-zinc-800">
-          <Button variant="ghost" className="w-full text-zinc-400" onClick={() => {
+          <Button variant="ghost" className="w-full text-zinc-500 hover:text-white py-6" onClick={() => {
             localStorage.removeItem("saly_token");
             setLocation("/");
           }}>خروج</Button>
@@ -88,37 +90,62 @@ export default function Chat() {
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col">
-        <header className="p-4 border-b border-zinc-800 flex justify-between items-center bg-zinc-950">
-          <h1 className="text-gold font-bold">SALY AI</h1>
-          <div className="text-zinc-500 text-xs">VIP ACCESS</div>
+      <div className="flex-1 flex flex-col bg-black">
+        <header className="p-6 border-b border-zinc-800 flex justify-between items-center bg-zinc-950/50 backdrop-blur-md sticky top-0 z-50">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-royal-blue to-gold p-[1px]">
+              <div className="w-full h-full rounded-full bg-black flex items-center justify-center">
+                <span className="text-gold font-bold">S</span>
+              </div>
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-gold tracking-tight">SALY AI</h1>
+              <p className="text-[10px] text-royal-blue uppercase tracking-widest font-bold">Premium Assistant</p>
+            </div>
+          </div>
+          <div className="px-3 py-1 bg-zinc-900 border border-zinc-800 rounded-full text-[10px] text-zinc-500 font-medium">
+            VIP ACCESS
+          </div>
         </header>
 
-        <ScrollArea className="flex-1 p-4" ref={scrollRef}>
-          <div className="max-w-3xl mx-auto space-y-4">
+        <ScrollArea className="flex-1 px-6 py-8" ref={scrollRef}>
+          <div className="max-w-4xl mx-auto space-y-6">
             {!activeId && (
-              <div className="text-center mt-20 text-zinc-500">
-                <p>اختر محادثة أو ابدأ واحدة جديدة</p>
+              <div className="flex flex-col items-center justify-center mt-32 text-center space-y-6">
+                <div className="w-20 h-20 rounded-3xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-2xl">
+                   <Plus className="w-8 h-8 text-gold" />
+                </div>
+                <div className="space-y-2">
+                  <h2 className="text-2xl font-bold text-white">أهلاً بك في سالي</h2>
+                  <p className="text-zinc-500 max-w-xs mx-auto">اختر محادثة من القائمة الجانبية أو ابدأ محادثة جديدة للبدء</p>
+                </div>
               </div>
             )}
             {currentChat?.messages?.map((m: any, i: number) => (
               <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[80%] p-4 rounded-2xl ${
-                  m.role === "user" 
-                    ? "bg-royal-blue text-white rounded-tr-none" 
-                    : "bg-zinc-900 border border-zinc-800 text-white rounded-tl-none"
+                <div className={`max-w-[85%] group relative ${
+                  m.role === "user" ? "order-1" : "order-2"
                 }`}>
-                  <p className="text-sm leading-relaxed text-right">{m.content}</p>
+                  <div className={`p-5 rounded-2xl shadow-xl transition-all ${
+                    m.role === "user" 
+                      ? "bg-gradient-to-br from-royal-blue to-blue-700 text-white rounded-tr-none" 
+                      : "bg-zinc-900/80 border border-zinc-800 text-zinc-100 rounded-tl-none backdrop-blur-sm"
+                  }`}>
+                    <p className="text-base leading-relaxed text-right whitespace-pre-wrap">{m.content}</p>
+                  </div>
+                  <div className={`mt-1 text-[10px] text-zinc-600 ${m.role === "user" ? "text-right mr-1" : "text-left ml-1"}`}>
+                    {new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })}
+                  </div>
                 </div>
               </div>
             ))}
             {sendMessage.isPending && (
               <div className="flex justify-start">
-                <div className="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl rounded-tl-none animate-pulse">
-                  <div className="flex gap-1">
-                    <div className="w-1.5 h-1.5 bg-zinc-600 rounded-full animate-bounce" />
-                    <div className="w-1.5 h-1.5 bg-zinc-600 rounded-full animate-bounce [animation-delay:0.2s]" />
-                    <div className="w-1.5 h-1.5 bg-zinc-600 rounded-full animate-bounce [animation-delay:0.4s]" />
+                <div className="bg-zinc-900/50 border border-zinc-800 p-5 rounded-2xl rounded-tl-none">
+                  <div className="flex gap-1.5">
+                    <div className="w-2 h-2 bg-royal-blue rounded-full animate-bounce [animation-duration:0.6s]" />
+                    <div className="w-2 h-2 bg-royal-blue rounded-full animate-bounce [animation-duration:0.6s] [animation-delay:0.2s]" />
+                    <div className="w-2 h-2 bg-royal-blue rounded-full animate-bounce [animation-duration:0.6s] [animation-delay:0.4s]" />
                   </div>
                 </div>
               </div>
@@ -126,31 +153,37 @@ export default function Chat() {
           </div>
         </ScrollArea>
 
-        <div className="p-4 bg-zinc-950 border-t border-zinc-800">
-          <div className="max-w-3xl mx-auto flex gap-2 items-center">
-            <Button size="icon" variant="ghost" className="text-zinc-500 hover:text-royal-blue">
-              <ImageIcon className="w-5 h-5" />
-            </Button>
-            <div className="flex-1 relative">
-              <Input 
-                className="w-full bg-zinc-900 border-zinc-800 text-white text-right py-6 rounded-xl focus:ring-royal-blue"
-                placeholder="اسأل سالي أي شيء..."
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                disabled={!activeId}
-              />
+        <div className="p-6 bg-zinc-950/80 backdrop-blur-xl border-t border-zinc-800/50">
+          <div className="max-w-4xl mx-auto">
+            <div className="relative flex gap-3 items-end">
+              <div className="flex gap-1 mb-1">
+                <Button size="icon" variant="ghost" className="h-12 w-12 rounded-xl text-zinc-500 hover:text-gold hover:bg-zinc-900 transition-colors">
+                  <ImageIcon className="w-6 h-6" />
+                </Button>
+                <Button size="icon" variant="ghost" className="h-12 w-12 rounded-xl text-zinc-500 hover:text-royal-blue hover:bg-zinc-900 transition-colors">
+                  <Mic className="w-6 h-6" />
+                </Button>
+              </div>
+              
+              <div className="flex-1 relative group">
+                <Input 
+                  className="w-full bg-zinc-900/80 border-zinc-800 text-white text-right py-7 px-6 rounded-2xl focus:ring-2 focus:ring-royal-blue/20 focus:border-royal-blue/50 transition-all placeholder:text-zinc-600 text-lg"
+                  placeholder="اسأل سالي أي شيء..."
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                  disabled={!activeId}
+                />
+              </div>
+
+              <Button 
+                onClick={handleSend} 
+                disabled={!input.trim() || !activeId || sendMessage.isPending}
+                className="bg-gradient-to-br from-royal-blue to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white h-14 w-14 rounded-2xl shadow-lg shadow-royal-blue/20 transition-all active:scale-95 disabled:opacity-50 disabled:scale-100"
+              >
+                <Send className="w-6 h-6" />
+              </Button>
             </div>
-            <Button size="icon" variant="ghost" className="text-zinc-500 hover:text-royal-blue">
-              <Mic className="w-5 h-5" />
-            </Button>
-            <Button 
-              onClick={handleSend} 
-              disabled={!input.trim() || !activeId || sendMessage.isPending}
-              className="bg-royal-blue hover:bg-royal-blue/90 text-white p-6 rounded-xl"
-            >
-              <Send className="w-5 h-5" />
-            </Button>
           </div>
         </div>
       </div>
