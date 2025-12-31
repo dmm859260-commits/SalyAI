@@ -58,7 +58,7 @@ export default function Home() {
           </Button>
           <div className="text-center mt-6">
             <Button 
-              variant="link" 
+              variant="ghost" 
               className="text-zinc-500 text-sm"
               onClick={() => window.location.href = "/api/login"}
             >

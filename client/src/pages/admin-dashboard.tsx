@@ -6,8 +6,8 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Trash2, Plus } from "lucide-react";
 
 export default function AdminDashboard() {
-  const { data: stats } = useQuery({ queryKey: ["/api/admin/stats"] });
-  const { data: codes } = useQuery({ queryKey: ["/api/admin/codes"] });
+  const { data: stats } = useQuery<any>({ queryKey: ["/api/admin/stats"] });
+  const { data: codes } = useQuery<any[]>({ queryKey: ["/api/admin/codes"] });
 
   const createCode = useMutation({
     mutationFn: async () => {
