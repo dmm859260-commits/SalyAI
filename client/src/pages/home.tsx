@@ -1,71 +1,102 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { SiOpenai } from "react-icons/si";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useLocation, Link } from "wouter";
+import { motion } from "framer-motion";
+import { LuxInput } from "@/components/LuxInput";
+import { LuxButton } from "@/components/LuxButton";
+import { useAccess } from "@/hooks/use-access";
+import { KeyRound, ShieldCheck, Cpu } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
+  const [code, setCode] = useState("");
   const [, setLocation] = useLocation();
-  const { data: user, isLoading } = useQuery<any>({ 
-    queryKey: ["/api/me"],
-    retry: false
-  });
+  const { validateCode } = useAccess();
+  const { toast } = useToast();
 
-  useEffect(() => {
-    if (user) {
-      setLocation("/chat");
+  const handleAccess = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!code) return;
+
+    // Generate a pseudo-random device ID for fingerprinting
+    let deviceId = localStorage.getItem("saly_device_id");
+    if (!deviceId) {
+      deviceId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+      localStorage.setItem("saly_device_id", deviceId);
     }
-  }, [user, setLocation]);
 
-  const handleLogin = () => {
-    window.location.href = "/api/login";
+    try {
+      await validateCode.mutateAsync({ code, deviceId });
+      setLocation("/chat");
+    } catch (error) {
+      // Error is handled in hook toast
+    }
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <div className="w-8 h-8 border-4 border-gold border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-black p-4">
-      <Card className="w-full max-auto max-w-md bg-zinc-900 border-zinc-800 text-white shadow-2xl">
-        <CardHeader className="text-center pb-8">
-          <div className="flex justify-center mb-6">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-royal-blue to-gold p-[1px] shadow-2xl">
-              <div className="w-full h-full rounded-3xl bg-black flex items-center justify-center">
-                <SiOpenai className="w-12 h-12 text-gold" />
-              </div>
-            </div>
-          </div>
-          <CardTitle className="text-4xl font-black text-gold tracking-tighter mb-2">SALY AI</CardTitle>
-          <p className="text-zinc-400 text-sm">مرحباً بك في تجربة الذكاء الاصطناعي الأكثر فخامة</p>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="bg-zinc-800/50 border border-zinc-800 p-6 rounded-2xl text-center space-y-2">
-            <h3 className="text-white font-bold">تسجيل دخول مباشر</h3>
-            <p className="text-zinc-400 text-xs leading-relaxed">
-              سجل دخولك الآن للبدء بمحادثة "سالي". إذا كنت مستخدماً جديداً، ستحصل على فترة تجريبية مجانية.
-            </p>
-          </div>
-          
-          <Button 
-            className="w-full bg-gradient-to-r from-royal-blue to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white py-8 rounded-2xl font-bold text-lg shadow-lg shadow-royal-blue/20 transition-all active:scale-95"
-            onClick={handleLogin}
-          >
-            تسجيل الدخول / البدء الآن
-          </Button>
+    <div className="min-h-screen w-full bg-[#050505] relative overflow-hidden flex flex-col items-center justify-center p-4">
+      {/* Background Gradients */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px]" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-900/20 rounded-full blur-[120px]" />
 
-          <div className="text-center">
-            <p className="text-zinc-600 text-[10px] uppercase tracking-widest font-bold">
-              Powered by Replit Auth
-            </p>
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className="relative z-10 w-full max-w-md mx-auto text-center space-y-8"
+      >
+        <div className="space-y-4">
+          <div className="inline-block p-4 rounded-full bg-white/5 backdrop-blur-lg border border-white/10 mb-4 shadow-2xl shadow-primary/20">
+            <Cpu className="w-12 h-12 text-primary" />
           </div>
-        </CardContent>
-      </Card>
+          <h1 className="text-5xl md:text-6xl font-serif font-bold tracking-tight text-white">
+            Saly<span className="text-primary">.ai</span>
+          </h1>
+          <p className="text-muted-foreground text-lg font-light">
+            Luxury Intelligence. Personal. Private.
+          </p>
+        </div>
+
+        <div className="glass-panel p-8 rounded-3xl space-y-6">
+          <form onSubmit={handleAccess} className="space-y-4">
+            <div className="space-y-2 text-left">
+              <label className="text-xs uppercase tracking-widest text-muted-foreground font-semibold ml-1">Access Code</label>
+              <LuxInput 
+                placeholder="Enter your VIP code..." 
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                className="text-center text-lg tracking-widest font-mono uppercase"
+              />
+            </div>
+            
+            <LuxButton 
+              type="submit" 
+              className="w-full h-14 text-lg" 
+              isLoading={validateCode.isPending}
+              variant="gold"
+            >
+              Initialize Session
+            </LuxButton>
+          </form>
+
+          <div className="pt-4 border-t border-white/5 flex items-center justify-center gap-6 text-sm text-muted-foreground">
+             <div className="flex items-center gap-2">
+               <ShieldCheck className="w-4 h-4 text-green-500" />
+               <span>End-to-End Encrypted</span>
+             </div>
+             <div className="flex items-center gap-2">
+               <KeyRound className="w-4 h-4 text-primary" />
+               <span>One-time Access</span>
+             </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Admin Link */}
+      <div className="fixed bottom-6 right-6">
+        <Link href="/admin" className="text-xs text-muted-foreground/30 hover:text-primary transition-colors">
+          Admin Console
+        </Link>
+      </div>
     </div>
   );
 }

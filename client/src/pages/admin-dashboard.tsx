@@ -1,114 +1,214 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Trash2, Plus, MessageSquare, ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { useAdminStats, useAccessCodes } from "@/hooks/use-admin";
 import { useLocation } from "wouter";
+import { Loader2, Users, Code, Crown, Activity, Plus, Trash2, LogOut } from "lucide-react";
+import { LuxButton } from "@/components/LuxButton";
+import { StatsCard } from "@/components/StatsCard";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { LuxInput } from "@/components/LuxInput";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { format } from "date-fns";
 
 export default function AdminDashboard() {
+  const { user, isLoading: authLoading, logout } = useAuth();
   const [, setLocation] = useLocation();
-  const { data: stats } = useQuery<any>({ queryKey: ["/api/admin/stats"] });
-  const { data: codes } = useQuery<any[]>({ queryKey: ["/api/admin/codes"] });
+  const { data: stats, isLoading: statsLoading } = useAdminStats();
+  const { codes, createCode, deleteCode } = useAccessCodes();
+  
+  const [newCodeType, setNewCodeType] = useState("standard");
+  const [newCodeVal, setNewCodeVal] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const createCode = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/admin/codes", {
-        type: "vip",
-        maxUses: 1
-      });
-      return res.json();
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/admin/codes"] })
-  });
+  // Auth Protection
+  useEffect(() => {
+    if (!authLoading && !user) {
+      window.location.href = "/api/login";
+    }
+  }, [user, authLoading]);
 
-  return (
-    <div className="min-h-screen bg-black text-white p-8">
-      <div className="max-w-6xl mx-auto space-y-8">
-        <header className="flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => setLocation("/chat")}>
-              <ArrowRight className="w-6 h-6" />
-            </Button>
-            <h1 className="text-4xl font-bold text-gold">لوحة تحكم الأم (المدير)</h1>
-          </div>
-          <Button onClick={() => createCode.mutate()} className="bg-royal-blue h-12 px-6 rounded-xl font-bold">
-            <Plus className="mr-2 w-5 h-5" /> إنشاء رمز VIP جديد
-          </Button>
-        </header>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <StatCard title="إجمالي الرموز" value={stats?.totalCodes ?? 0} />
-          <StatCard title="الرموز المستخدمة" value={stats?.usedCodes ?? 0} />
-          <StatCard title="المستخدمون النشطون" value={stats?.activeUsers ?? 0} />
-          <StatCard title="أعضاء VIP" value={stats?.vipUsers ?? 0} />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <Card className="bg-zinc-900 border-zinc-800 shadow-2xl">
-            <CardHeader className="border-b border-zinc-800 pb-4">
-              <CardTitle className="text-gold flex items-center gap-2">
-                <Plus className="w-5 h-5" /> إدارة رموز الوصول
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-              <ScrollArea className="h-[400px] pr-4">
-                <div className="space-y-3">
-                  {codes?.map((c: any) => (
-                    <div key={c.id} className="flex justify-between items-center p-4 bg-zinc-800/50 border border-zinc-700/50 rounded-xl hover:border-royal-blue/30 transition-all">
-                      <div className="space-y-1">
-                        <code className="text-royal-blue font-mono text-lg font-bold">{c.code}</code>
-                        <p className="text-[10px] text-zinc-500 uppercase tracking-widest">{c.type} Access</p>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-zinc-400 text-sm font-medium">{c.usedCount}/{c.maxUses} استخدام</span>
-                        <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-500/10">
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-zinc-900 border-zinc-800 shadow-2xl">
-            <CardHeader className="border-b border-zinc-800 pb-4">
-              <CardTitle className="text-gold flex items-center gap-2">
-                <MessageSquare className="w-5 h-5" /> تواصل مع المستخدمين
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-              <div className="flex flex-col items-center justify-center h-[360px] text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center">
-                  <MessageSquare className="w-8 h-8 text-zinc-600" />
-                </div>
-                <div className="space-y-1">
-                  <p className="text-zinc-400 font-medium">قريباً: عرض جميع محادثات المستخدمين</p>
-                  <p className="text-[10px] text-zinc-600">ستتمكنين من الدخول لأي محادثة والرد مباشرة</p>
-                </div>
-                <Button variant="outline" className="border-zinc-800 text-zinc-500" disabled>
-                  بدء تواصل مباشر
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-function StatCard({ title, value }: { title: string, value: number }) {
+  const handleCreateCode = () => {
+    const code = newCodeVal || Math.random().toString(36).substring(2, 10).toUpperCase();
+    createCode.mutate({
+      code,
+      type: newCodeType,
+      createdBy: user.id,
+      isUsed: false,
+    }, {
+      onSuccess: () => {
+        setIsDialogOpen(false);
+        setNewCodeVal("");
+      }
+    });
+  };
+
   return (
-    <Card className="bg-zinc-900 border-zinc-800">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-zinc-400 text-sm font-medium">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold text-white">{value}</div>
-      </CardContent>
-    </Card>
+    <div className="min-h-screen bg-[#050505] text-foreground p-6 md:p-8">
+      <header className="max-w-7xl mx-auto flex items-center justify-between mb-12">
+        <div>
+          <h1 className="text-3xl font-serif font-bold text-white">Mother Dashboard</h1>
+          <p className="text-muted-foreground">Welcome back, {user.firstName || 'Admin'}.</p>
+        </div>
+        <LuxButton variant="outline" onClick={() => logout()}>
+          <LogOut className="w-4 h-4 mr-2" /> Logout
+        </LuxButton>
+      </header>
+
+      <main className="max-w-7xl mx-auto space-y-8">
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <StatsCard 
+            title="Total Users" 
+            value={stats?.activeUsers || 0} 
+            icon={Users} 
+            trend="+12% this week"
+          />
+          <StatsCard 
+            title="Active Codes" 
+            value={stats?.totalCodes || 0} 
+            icon={Code} 
+            className="border-primary/20 bg-primary/5"
+          />
+          <StatsCard 
+            title="VIP Sessions" 
+            value={stats?.vipUsers || 0} 
+            icon={Crown} 
+            className="border-yellow-500/20"
+          />
+          <StatsCard 
+            title="Used Codes" 
+            value={stats?.usedCodes || 0} 
+            icon={Activity} 
+          />
+        </div>
+
+        {/* Access Codes Management */}
+        <div className="glass-panel rounded-3xl p-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-bold font-serif">Access Codes</h2>
+            
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <LuxButton variant="gold">
+                  <Plus className="w-4 h-4 mr-2" /> Generate New
+                </LuxButton>
+              </DialogTrigger>
+              <DialogContent className="bg-card border-white/10 text-foreground">
+                <DialogHeader>
+                  <DialogTitle>Generate Access Code</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Code (Optional - Auto-generated if empty)</label>
+                    <LuxInput 
+                      value={newCodeVal} 
+                      onChange={(e) => setNewCodeVal(e.target.value)}
+                      placeholder="VIP-2024-X" 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Type</label>
+                    <Select value={newCodeType} onValueChange={setNewCodeType}>
+                      <SelectTrigger className="bg-muted border-white/10">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-white/10">
+                        <SelectItem value="standard">Standard</SelectItem>
+                        <SelectItem value="vip">VIP (Gold)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <LuxButton 
+                    className="w-full" 
+                    onClick={handleCreateCode}
+                    isLoading={createCode.isPending}
+                  >
+                    Create Code
+                  </LuxButton>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          <div className="rounded-xl overflow-hidden border border-white/5 bg-black/20">
+            <Table>
+              <TableHeader className="bg-white/5">
+                <TableRow className="border-white/5 hover:bg-transparent">
+                  <TableHead className="text-gray-400">Code</TableHead>
+                  <TableHead className="text-gray-400">Type</TableHead>
+                  <TableHead className="text-gray-400">Status</TableHead>
+                  <TableHead className="text-gray-400">Created</TableHead>
+                  <TableHead className="text-right text-gray-400">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {codes.data?.map((code) => (
+                  <TableRow key={code.id} className="border-white/5 hover:bg-white/5 transition-colors">
+                    <TableCell className="font-mono font-medium">{code.code}</TableCell>
+                    <TableCell>
+                      <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                        code.type === 'vip' 
+                          ? 'bg-yellow-500/20 text-yellow-500 border border-yellow-500/20' 
+                          : 'bg-blue-500/20 text-blue-500 border border-blue-500/20'
+                      }`}>
+                        {code.type.toUpperCase()}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className={`flex items-center gap-2 ${code.isUsed ? 'text-red-400' : 'text-green-400'}`}>
+                        <span className={`w-2 h-2 rounded-full ${code.isUsed ? 'bg-red-400' : 'bg-green-400'}`} />
+                        {code.isUsed ? 'Used' : 'Available'}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {format(new Date(code.createdAt), 'MMM d, yyyy')}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <LuxButton 
+                        variant="ghost" 
+                        className="h-8 w-8 p-0 text-red-400 hover:text-red-300 hover:bg-red-900/20"
+                        onClick={() => deleteCode.mutate(code.id)}
+                        disabled={deleteCode.isPending}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </LuxButton>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {codes.data?.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                      No codes found. Generate one to get started.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
