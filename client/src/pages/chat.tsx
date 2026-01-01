@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, Mic, Image as ImageIcon, Plus, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Send, Mic, Image as ImageIcon, Plus, Trash2, ChevronLeft, ChevronRight, Settings, Sparkles } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -167,13 +167,14 @@ export default function Chat() {
             <Button 
               variant="ghost" 
               size="sm" 
-              className="text-zinc-500 hover:text-gold"
+              className="text-zinc-500 hover:text-gold transition-colors duration-300"
               onClick={() => setLocation("/admin")}
             >
+              <Settings className="w-4 h-4 mr-2" />
               لوحة التحكم
             </Button>
-            <div className="hidden md:flex px-4 py-2 bg-zinc-900/80 border border-zinc-800 rounded-2xl text-xs text-zinc-400 font-bold tracking-widest uppercase">
-              VIP Status: Active
+            <div className="hidden md:flex px-4 py-2 bg-royal-blue/10 border border-royal-blue/20 rounded-2xl text-[10px] text-royal-blue font-black tracking-[0.2em] uppercase shadow-[0_0_15px_rgba(0,0,128,0.1)]">
+              VIP ACCESS: ACTIVE
             </div>
           </div>
         </header>
@@ -183,18 +184,19 @@ export default function Chat() {
             {!activeId && (
               <div className="flex flex-col items-center justify-center mt-40 text-center space-y-8 relative">
                 {/* Background Watermark/Logo */}
-                <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none select-none overflow-hidden">
-                  <h1 className="text-[20vw] font-black tracking-tighter uppercase leading-none">
-                    SALY AI
+                <div className="absolute inset-0 flex items-center justify-center opacity-[0.02] pointer-events-none select-none overflow-hidden">
+                  <h1 className="text-[25vw] font-black tracking-tighter uppercase leading-none select-none italic">
+                    SALY
                   </h1>
                 </div>
 
-                <div className="w-24 h-24 rounded-[2.5rem] bg-gradient-to-br from-zinc-800 to-zinc-950 border border-zinc-800 flex items-center justify-center shadow-[0_20px_50px_rgba(0,0,0,0.5)] transform hover:scale-110 transition-transform relative z-10">
-                   <Plus className="w-10 h-10 text-gold" />
+                <div className="w-24 h-24 rounded-[2.5rem] bg-gradient-to-br from-royal-blue/20 to-zinc-950 border border-royal-blue/30 flex items-center justify-center shadow-[0_20px_50px_rgba(0,0,0,0.8)] transform hover:scale-110 transition-all duration-500 relative z-10 group cursor-pointer" onClick={() => createChat.mutate()}>
+                   <Sparkles className="w-10 h-10 text-gold group-hover:rotate-12 transition-transform duration-500" />
+                   <div className="absolute inset-0 rounded-[2.5rem] bg-gold/10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <div className="space-y-3 relative z-10">
-                  <h2 className="text-4xl font-black text-white tracking-tight">أهلاً بك في عالم سالي</h2>
-                  <p className="text-zinc-500 text-lg max-w-md mx-auto leading-relaxed">ابدأ محادثة جديدة لتجربة أرقى مستويات الذكاء الاصطناعي العربي</p>
+                  <h2 className="text-5xl font-black text-white tracking-tighter mb-2">سالي بانتظارك</h2>
+                  <p className="text-zinc-400 text-xl max-w-md mx-auto leading-relaxed font-light">استكشف آفاقاً جديدة من الذكاء الاصطناعي الفاخر</p>
                 </div>
               </div>
             )}
