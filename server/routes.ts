@@ -14,7 +14,15 @@ export async function registerRoutes(
   // 1. Setup Auth (Must be first)
   await setupAuth(app);
   registerAuthRoutes(app);
-  
+
+  // === Me Route ===
+  app.get("/api/me", (req, res) => {
+    if (req.isAuthenticated()) {
+      return res.json(req.user);
+    }
+    res.status(401).json({ message: "Not authenticated" });
+  });
+
   // 2. Setup Integrations
   registerChatRoutes(app);
   registerImageRoutes(app);
