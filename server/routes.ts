@@ -48,7 +48,9 @@ export async function registerRoutes(
       const input = api.admin.codes.create.input.parse(req.body);
       // Ensure createdBy is set from logged in user
       const code = await storage.createAccessCode({
-        ...input,
+        code: input.code,
+        type: input.type,
+        expiresAt: input.expiresAt,
         createdBy: (req.user as any).claims.sub
       });
       res.status(201).json(code);
