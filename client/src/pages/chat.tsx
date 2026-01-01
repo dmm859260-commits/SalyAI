@@ -173,11 +173,18 @@ export default function Chat() {
         <ScrollArea className="flex-1 px-8 py-10" ref={scrollRef}>
           <div className="max-w-5xl mx-auto space-y-8">
             {!activeId && (
-              <div className="flex flex-col items-center justify-center mt-40 text-center space-y-8">
-                <div className="w-24 h-24 rounded-[2.5rem] bg-gradient-to-br from-zinc-800 to-zinc-950 border border-zinc-800 flex items-center justify-center shadow-[0_20px_50px_rgba(0,0,0,0.5)] transform hover:scale-110 transition-transform">
+              <div className="flex flex-col items-center justify-center mt-40 text-center space-y-8 relative">
+                {/* Background Watermark/Logo */}
+                <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none select-none overflow-hidden">
+                  <h1 className="text-[20vw] font-black tracking-tighter uppercase leading-none">
+                    SALY AI
+                  </h1>
+                </div>
+
+                <div className="w-24 h-24 rounded-[2.5rem] bg-gradient-to-br from-zinc-800 to-zinc-950 border border-zinc-800 flex items-center justify-center shadow-[0_20px_50px_rgba(0,0,0,0.5)] transform hover:scale-110 transition-transform relative z-10">
                    <Plus className="w-10 h-10 text-gold" />
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-3 relative z-10">
                   <h2 className="text-4xl font-black text-white tracking-tight">أهلاً بك في عالم سالي</h2>
                   <p className="text-zinc-500 text-lg max-w-md mx-auto leading-relaxed">ابدأ محادثة جديدة لتجربة أرقى مستويات الذكاء الاصطناعي العربي</p>
                 </div>

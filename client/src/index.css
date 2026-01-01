@@ -212,7 +212,12 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased text-foreground;
+    background-color: #000000;
+    background-image: 
+      radial-gradient(circle at 50% 50%, rgba(0, 0, 128, 0.08) 0%, transparent 60%),
+      radial-gradient(circle at 100% 0%, rgba(212, 175, 55, 0.03) 0%, transparent 40%);
+    background-attachment: fixed;
   }
 }
 
