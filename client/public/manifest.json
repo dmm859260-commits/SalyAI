@@ -1,0 +1,21 @@
+{
+  "name": "Saly AI",
+  "short_name": "Saly",
+  "description": "Luxury Arabic AI Chat Experience",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000080",
+  "icons": [
+    {
+      "src": "https://cdn.pixabay.com/photo/2016/03/31/19/58/avatar-1295429_960_720.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn.pixabay.com/photo/2016/03/31/19/58/avatar-1295429_960_720.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
