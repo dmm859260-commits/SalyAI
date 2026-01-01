@@ -97,7 +97,7 @@ export default function Chat() {
       <div 
         ref={sidebarRef}
         style={{ width: sidebarOpen ? `${sidebarWidth}px` : '0px' }}
-        className={`border-r border-zinc-800 flex flex-col bg-zinc-950 transition-[width] duration-300 ease-in-out relative group`}
+        className={`${sidebarOpen ? 'border-r border-zinc-800' : 'border-none'} flex flex-col bg-zinc-950 transition-[width,border] duration-300 ease-in-out relative group overflow-visible`}
       >
         <div className={`flex flex-col h-full ${sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'} transition-opacity duration-200 overflow-hidden`}>
           <div className="p-6">
@@ -180,7 +180,7 @@ export default function Chat() {
         </header>
 
         <ScrollArea className="flex-1 px-8 py-10" ref={scrollRef}>
-          <div className="max-w-5xl mx-auto space-y-8">
+          <div className="max-w-none px-4 md:px-20 lg:px-40 space-y-8">
             {!activeId && (
               <div className="flex flex-col items-center justify-center mt-40 text-center space-y-8 relative">
                 {/* Background Watermark/Logo */}
@@ -233,7 +233,7 @@ export default function Chat() {
         </ScrollArea>
 
         <div className="p-8 bg-zinc-950/90 backdrop-blur-2xl border-t border-zinc-800/50 shadow-[0_-20px_50px_rgba(0,0,0,0.3)]">
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-none px-4 md:px-20 lg:px-40">
             <div className="relative flex gap-4 items-center">
               <div className="flex gap-2">
                 <Button size="icon" variant="ghost" className="h-14 w-14 rounded-2xl text-zinc-500 hover:text-gold hover:bg-zinc-900 transition-all active:scale-90">
