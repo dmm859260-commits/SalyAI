@@ -28,38 +28,7 @@ export async function registerRoutes(
   registerImageRoutes(app);
 
   // 3. Application Routes
-
-  // === Child Auth (Code Login) ===
-  app.post(api.auth.validateCode.path, async (req, res) => {
-    try {
-      const { code, deviceId } = api.auth.validateCode.input.parse(req.body);
-      
-      const accessCode = await storage.getAccessCode(code);
-      
-      if (!accessCode) {
-        return res.status(401).json({ message: "Invalid code" });
-      }
-
-      // If one-time use logic is needed:
-      // if (accessCode.isUsed) return res.status(401).json({ message: "Code already used" });
-
-      // Log session
-      await storage.createSession(accessCode.id, deviceId);
-
-      // Return success
-      res.json({
-        valid: true,
-        type: accessCode.type,
-        token: "session_" + accessCode.id // Mock token for MVP
-      });
-
-    } catch (err) {
-      if (err instanceof z.ZodError) {
-        return res.status(400).json({ message: err.errors[0].message });
-      }
-      res.status(500).json({ message: "Internal server error" });
-    }
-  });
+  // Note: Code login routes removed per user request for direct Replit Auth login
 
   // === Admin Routes (Protected) ===
   const requireAdmin = isAuthenticated; // In real app, check role too

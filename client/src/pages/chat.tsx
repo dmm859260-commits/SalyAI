@@ -57,8 +57,10 @@ export default function Chat() {
   });
 
   useEffect(() => {
-    const token = localStorage.getItem("saly_token") || "mock_token";
-    if (!token) setLocation("/");
+    // Check authentication status
+    fetch("/api/me").then(res => {
+      if (!res.ok) setLocation("/");
+    });
   }, [setLocation]);
 
   useEffect(() => {

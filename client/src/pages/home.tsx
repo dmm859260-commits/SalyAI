@@ -12,11 +12,11 @@ const translations = {
   en: {
     title: "Saly",
     subtitle: "Luxury Intelligence. Personal. Private.",
-    accessCode: "Access Code",
-    placeholder: "Enter your VIP code...",
-    initialize: "Initialize Session",
+    loginWithReplit: "Log in with Replit",
+    loginDesc: "Use your account to start the luxury AI experience",
+    initialize: "Start Chatting",
     encrypted: "End-to-End Encrypted",
-    oneTime: "One-time Access",
+    oneTime: "Private Session",
     admin: "Admin Console",
     langName: "Arabic",
     direction: "ltr"
@@ -24,11 +24,11 @@ const translations = {
   ar: {
     title: "سالي",
     subtitle: "ذكاء فاخر. شخصي. خاص.",
-    accessCode: "رمز الدخول",
-    placeholder: "أدخل رمز الـ VIP الخاص بك...",
-    initialize: "بدء الجلسة",
+    loginWithReplit: "تسجيل الدخول عبر ريبليت",
+    loginDesc: "استخدم حسابك لبدء تجربة الذكاء الاصطناعي الفاخرة",
+    initialize: "ابدأ الدردشة",
     encrypted: "تشفير تام بين الطرفين",
-    oneTime: "وصول لمرة واحدة",
+    oneTime: "جلسة خاصة",
     admin: "لوحة الإدارة",
     langName: "English",
     direction: "rtl"
@@ -36,10 +36,8 @@ const translations = {
 };
 
 export default function Home() {
-  const [code, setCode] = useState("");
   const [lang, setLang] = useState<"en" | "ar">("en");
   const [, setLocation] = useLocation();
-  const { validateCode } = useAccess();
   const { toast } = useToast();
 
   const t = translations[lang];
@@ -50,7 +48,12 @@ export default function Home() {
     if (savedLang === "ar" || savedLang === "en") {
       setLang(savedLang);
     }
-  }, []);
+    
+    // Check if already authenticated
+    fetch("/api/me").then(res => {
+      if (res.ok) setLocation("/chat");
+    });
+  }, [setLocation]);
 
   const toggleLang = () => {
     const newLang = lang === "en" ? "ar" : "en";
@@ -58,22 +61,8 @@ export default function Home() {
     localStorage.setItem("saly_lang", newLang);
   };
 
-  const handleAccess = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!code) return;
-
-    let deviceId = localStorage.getItem("saly_device_id");
-    if (!deviceId) {
-      deviceId = Math.random().toString(36).substring(2) + Date.now().toString(36);
-      localStorage.setItem("saly_device_id", deviceId);
-    }
-
-    try {
-      await validateCode.mutateAsync({ code, deviceId });
-      setLocation("/chat");
-    } catch (error) {
-      // Error is handled in hook toast
-    }
+  const handleLogin = () => {
+    window.location.href = "/login";
   };
 
   return (
@@ -114,28 +103,22 @@ export default function Home() {
         </div>
 
         <div className="glass-panel p-8 rounded-3xl space-y-6">
-          <form onSubmit={handleAccess} className="space-y-4">
+          <div className="space-y-4">
             <div className={`space-y-2 ${t.direction === 'rtl' ? 'text-right' : 'text-left'}`}>
-              <label className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mx-1">
-                {t.accessCode}
-              </label>
-              <LuxInput 
-                placeholder={t.placeholder} 
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                className="text-center text-lg tracking-widest font-mono uppercase"
-              />
+              <p className="text-sm text-zinc-400 font-medium">
+                {t.loginDesc}
+              </p>
             </div>
             
             <LuxButton 
-              type="submit" 
-              className="w-full h-14 text-lg" 
-              isLoading={validateCode.isPending}
+              onClick={handleLogin}
+              className="w-full h-14 text-lg gap-3" 
               variant="gold"
             >
-              {t.initialize}
+              <Languages className="w-5 h-5" />
+              {t.loginWithReplit}
             </LuxButton>
-          </form>
+          </div>
 
           <div className="pt-4 border-t border-white/5 flex items-center justify-center gap-6 text-[10px] sm:text-xs text-muted-foreground">
              <div className="flex items-center gap-2">
@@ -149,13 +132,6 @@ export default function Home() {
           </div>
         </div>
       </motion.div>
-
-      {/* Admin Link */}
-      <div className="fixed bottom-6 right-6">
-        <Link href="/admin" className="text-xs text-muted-foreground/30 hover:text-primary transition-colors">
-          {t.admin}
-        </Link>
-      </div>
     </div>
   );
 }
