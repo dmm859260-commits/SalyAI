@@ -164,6 +164,14 @@ export default function Chat() {
             </div>
           </div>
           <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-zinc-500 hover:text-gold"
+              onClick={() => setLocation("/admin")}
+            >
+              لوحة التحكم
+            </Button>
             <div className="hidden md:flex px-4 py-2 bg-zinc-900/80 border border-zinc-800 rounded-2xl text-xs text-zinc-400 font-bold tracking-widest uppercase">
               VIP Status: Active
             </div>
