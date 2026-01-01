@@ -4,9 +4,38 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, Mic, Image as ImageIcon, Plus, Trash2, ChevronLeft, ChevronRight, Settings, Sparkles } from "lucide-react";
+import { Send, Mic, Image as ImageIcon, Plus, Trash2, ChevronLeft, ChevronRight, Settings, Sparkles, Languages } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+
+const translations = {
+  en: {
+    newChat: "New Chat",
+    logout: "Logout",
+    admin: "Admin",
+    salyWaiting: "Saly is waiting",
+    startExperience: "Start a new conversation to experience AI",
+    askAnything: "Ask Saly anything...",
+    vipStatus: "VIP",
+    premiumIntelligence: "Premium Intelligence",
+    placeholder: "Ask Saly anything...",
+    direction: "ltr",
+    align: "text-left"
+  },
+  ar: {
+    newChat: "محادثة جديدة",
+    logout: "خروج",
+    admin: "الإدارة",
+    salyWaiting: "سالي بانتظارك",
+    startExperience: "ابدأ محادثة جديدة لتجربة الذكاء الاصطناعي",
+    askAnything: "اسأل سالي أي شيء...",
+    vipStatus: "VIP",
+    premiumIntelligence: "Premium Intelligence",
+    placeholder: "اسأل سالي أي شيء...",
+    direction: "rtl",
+    align: "text-right"
+  }
+};
 
 export default function Chat() {
   const [input, setInput] = useState("");
@@ -14,9 +43,12 @@ export default function Chat() {
   const [sidebarWidth, setSidebarWidth] = useState(320);
   const [isResizing, setIsResizing] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [lang, setLang] = useState<"en" | "ar">("en");
   const [, setLocation] = useLocation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
+
+  const t = translations[lang];
 
   const { data: conversations } = useQuery<any[]>({ queryKey: ["/api/conversations"] });
   const { data: currentChat } = useQuery<any>({ 
@@ -66,7 +98,7 @@ export default function Chat() {
 
   const createChat = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/conversations", { title: "محادثة جديدة" });
+      const res = await apiRequest("POST", "/api/conversations", { title: t.newChat });
       return res.json();
     },
     onSuccess: (data) => {
@@ -78,7 +110,7 @@ export default function Chat() {
   const sendMessage = useMutation({
     mutationFn: async (content: string) => {
       if (!activeId) return;
-      await apiRequest("POST", `/api/conversations/${activeId}/messages`, { content });
+      await apiRequest("POST", `/api/conversations/${activeId}/messages`, { content, language: lang });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/conversations/${activeId}`] });
@@ -91,18 +123,22 @@ export default function Chat() {
     setInput("");
   };
 
+  const toggleLang = () => {
+    setLang(prev => prev === "en" ? "ar" : "en");
+  };
+
   return (
-    <div className="h-screen bg-black flex text-white overflow-hidden w-full max-w-full font-sans">
+    <div className={`h-screen bg-black flex text-white overflow-hidden w-full max-w-full font-sans`} dir={t.direction}>
       {/* Sidebar */}
       <div 
         ref={sidebarRef}
         style={{ width: sidebarOpen ? `${sidebarWidth}px` : '0px' }}
-        className={`${sidebarOpen ? 'border-r border-zinc-800' : 'border-none'} flex flex-col bg-zinc-950 transition-all duration-300 ease-in-out relative group overflow-visible`}
+        className={`${sidebarOpen ? (t.direction === 'rtl' ? 'border-l' : 'border-r') + ' border-zinc-800' : 'border-none'} flex flex-col bg-zinc-950 transition-all duration-300 ease-in-out relative group overflow-visible`}
       >
         <div className={`flex flex-col h-full ${sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'} transition-opacity duration-200 overflow-hidden`}>
           <div className="p-4">
             <Button onClick={() => createChat.mutate()} className="w-full bg-royal-blue gap-2 py-6 rounded-xl hover-elevate shadow-lg shadow-royal-blue/10 text-base font-bold">
-              <Plus className="w-5 h-5" /> محادثة جديدة
+              <Plus className="w-5 h-5" /> {t.newChat}
             </Button>
           </div>
           <ScrollArea className="flex-1 px-3">
@@ -123,7 +159,7 @@ export default function Chat() {
             <Button variant="ghost" className="w-full text-zinc-500 hover:text-white py-4 rounded-xl text-sm" onClick={() => {
               localStorage.removeItem("saly_token");
               setLocation("/");
-            }}>خروج</Button>
+            }}>{t.logout}</Button>
           </div>
         </div>
         
@@ -132,7 +168,7 @@ export default function Chat() {
           variant="ghost" 
           size="icon" 
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className={`absolute -right-4 top-6 z-50 bg-royal-blue border border-royal-blue/50 rounded-full h-8 w-8 hover:bg-blue-600 shadow-xl transition-all ${sidebarOpen ? '' : 'rotate-180 translate-x-4'}`}
+          className={`absolute ${t.direction === 'rtl' ? '-left-4' : '-right-4'} top-6 z-50 bg-royal-blue border border-royal-blue/50 rounded-full h-8 w-8 hover:bg-blue-600 shadow-xl transition-all ${sidebarOpen ? '' : 'rotate-180'}`}
         >
           <ChevronLeft className="w-4 h-4 text-white" />
         </Button>
@@ -140,7 +176,7 @@ export default function Chat() {
         {sidebarOpen && (
           <div 
             onMouseDown={startResizing}
-            className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-royal-blue/50 transition-colors z-50"
+            className={`absolute top-0 ${t.direction === 'rtl' ? 'left-0' : 'right-0'} w-1 h-full cursor-col-resize hover:bg-royal-blue/50 transition-colors z-50`}
           />
         )}
       </div>
@@ -156,10 +192,19 @@ export default function Chat() {
             </div>
             <div>
               <h1 className="text-lg font-black text-gold tracking-tight">SALY AI</h1>
-              <p className="text-[10px] text-royal-blue uppercase tracking-widest font-black opacity-80">Premium Intelligence</p>
+              <p className="text-[10px] text-royal-blue uppercase tracking-widest font-black opacity-80">{t.premiumIntelligence}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-zinc-500 hover:text-gold text-xs h-8 gap-2"
+              onClick={toggleLang}
+            >
+              <Languages className="w-3 h-3" />
+              {lang === 'en' ? 'Arabic' : 'English'}
+            </Button>
             <Button 
               variant="ghost" 
               size="sm" 
@@ -167,10 +212,10 @@ export default function Chat() {
               onClick={() => setLocation("/admin")}
             >
               <Settings className="w-3 h-3 mr-1" />
-              الإدارة
+              {t.admin}
             </Button>
             <div className="px-3 py-1 bg-royal-blue/10 border border-royal-blue/20 rounded-full text-[9px] text-royal-blue font-black tracking-wider uppercase">
-              VIP
+              {t.vipStatus}
             </div>
           </div>
         </header>
@@ -188,8 +233,8 @@ export default function Chat() {
                    <Sparkles className="w-8 h-8 text-gold" />
                 </div>
                 <div className="space-y-2 relative z-10">
-                  <h2 className="text-3xl font-black text-white">سالي بانتظارك</h2>
-                  <p className="text-zinc-500 text-base max-w-xs mx-auto leading-relaxed">ابدأ محادثة جديدة لتجربة الذكاء الاصطناعي</p>
+                  <h2 className="text-3xl font-black text-white">{t.salyWaiting}</h2>
+                  <p className="text-zinc-500 text-base max-w-xs mx-auto leading-relaxed">{t.startExperience}</p>
                 </div>
               </div>
             )}
@@ -203,10 +248,10 @@ export default function Chat() {
                       ? "bg-royal-blue text-white rounded-tr-none" 
                       : "bg-zinc-900 border border-zinc-800 text-zinc-100 rounded-tl-none backdrop-blur-md"
                   }`}>
-                    <p className="text-base leading-relaxed text-right whitespace-pre-wrap">{m.content}</p>
+                    <p className={`text-base leading-relaxed ${m.role === 'user' ? (t.direction === 'rtl' ? 'text-right' : 'text-left') : (t.direction === 'rtl' ? 'text-right' : 'text-left')} whitespace-pre-wrap`}>{m.content}</p>
                   </div>
-                  <div className={`mt-1 text-[9px] text-zinc-600 font-bold ${m.role === "user" ? "text-right mr-1" : "text-left ml-1"}`}>
-                    {new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })}
+                  <div className={`mt-1 text-[9px] text-zinc-600 font-bold ${m.role === "user" ? (t.direction === 'rtl' ? 'text-right mr-1' : 'text-left ml-1') : (t.direction === 'rtl' ? 'text-left ml-1' : 'text-right mr-1')}`}>
+                    {new Date().toLocaleTimeString(lang === 'ar' ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
                   </div>
                 </div>
               </div>
@@ -239,8 +284,8 @@ export default function Chat() {
               
               <div className="flex-1 relative group">
                 <Input 
-                  className="w-full bg-zinc-900/80 border-zinc-800 text-white text-right py-6 px-4 rounded-xl focus:ring-2 focus:ring-royal-blue/20 transition-all placeholder:text-zinc-700 text-base"
-                  placeholder="اسأل سالي أي شيء..."
+                  className={`w-full bg-zinc-900/80 border-zinc-800 text-white ${t.align} py-6 px-4 rounded-xl focus:ring-2 focus:ring-royal-blue/20 transition-all placeholder:text-zinc-700 text-base`}
+                  placeholder={t.placeholder}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSend()}
@@ -253,7 +298,7 @@ export default function Chat() {
                 disabled={!input.trim() || !activeId || sendMessage.isPending}
                 className="bg-royal-blue hover:bg-blue-600 text-white h-12 w-12 rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50"
               >
-                <Send className="w-5 h-5" />
+                <Send className={`w-5 h-5 ${t.direction === 'rtl' ? '' : 'rotate-0'}`} />
               </Button>
             </div>
           </div>

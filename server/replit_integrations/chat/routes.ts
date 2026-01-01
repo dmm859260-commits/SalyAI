@@ -63,7 +63,7 @@ export function registerChatRoutes(app: Express): void {
   app.post("/api/conversations/:id/messages", async (req: Request, res: Response) => {
     try {
       const conversationId = parseInt(req.params.id);
-      const { content } = req.body;
+      const { content, language } = req.body;
 
       // Save user message
       await chatStorage.createMessage(conversationId, "user", content);
@@ -75,6 +75,12 @@ export function registerChatRoutes(app: Express): void {
         content: m.content,
       }));
 
+      // Add system instruction for language
+      const systemMessage = {
+        role: "system" as const,
+        content: `You are Saly AI, a luxury personal assistant. Please respond in ${language === 'ar' ? 'Arabic' : 'English'} only. Maintain a professional, premium, and helpful tone.`
+      };
+
       // Set up SSE
       res.setHeader("Content-Type", "text/event-stream");
       res.setHeader("Cache-Control", "no-cache");
@@ -83,7 +89,7 @@ export function registerChatRoutes(app: Express): void {
       // Stream response from OpenAI
       const stream = await openai.chat.completions.create({
         model: "gpt-4o",
-        messages: chatMessages,
+        messages: [systemMessage, ...chatMessages],
         stream: true,
       });
 
